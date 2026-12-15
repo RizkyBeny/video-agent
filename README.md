@@ -18,6 +18,20 @@ Kumpulan custom Antigravity plugins, rules, dan **Flow MCP** server untuk produk
 - **`flow-mcp/`**: Local MCP server (`Node >= 22`, TypeScript, Playwright) untuk mengotomasi Google Flow (Nano Banana 2.1, `flow_agent_images` bulk generation, Veo video, voiceover/captions, dan assembly). Lihat [flow-mcp/README.md](flow-mcp/README.md) dan [flow-mcp/GETTING-STARTED.md](flow-mcp/GETTING-STARTED.md) untuk detail lengkap.
 - **`rules/flow-mcp-policy.md`**: Global rule yang mewajibkan penggunaan `Nano Banana 2.1` dan `flow_agent_images` saat memakai Flow MCP.
 
+### 3. Virtual Office (`apps/virtual-office/`, `scripts/`, `mcp_servers/`)
+
+- **`apps/virtual-office/index.html`**: Live 2D/pixel Virtual Office dashboard (`http://127.0.0.1:4321`) untuk memantau aktivitas 6 karakter (`suhu`, `red`, `blue`, `research-bot`, `flow-bot`, `whisper-bot`), backlog episode, dan approval Phase 4.
+- **`scripts/office_server.mjs` & `scripts/office_state.py`**: Server lokal dan CLI state/backlog manager (`.content/office_state.json`, `.content/board.json`, `.content/approval.json`).
+- **`mcp_servers/virtual_office_mcp.py`**: Zero-dependency MCP App server (`ui://virtual-office/app.html`) jika ingin membuka Virtual Office langsung di pane Antigravity.
+
+Menjalankan Virtual Office secara manual:
+```bash
+node scripts/office_server.mjs
+# atau via Python state manager:
+python3 -m scripts.office_state ensure-server
+```
+Lalu buka `http://127.0.0.1:4321` di browser.
+
 ## Cara Install / Replicate (macOS & Linux)
 
 1. **Clone repository ini:**

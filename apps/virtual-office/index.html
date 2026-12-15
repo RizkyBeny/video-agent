@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShoweeMotion — Linear Studio</title>
+  <style>
+    :root {
+      --bg-app: #08090a;
+      --bg-rail: #0f1011;
+      --bg-surface: #141517;
+      --bg-hover: #1b1c1f;
+      --bg-active: rgba(255, 255, 255, 0.06);
+      --border-hair: rgba(255, 255, 255, 0.08);
+      --border-soft: rgba(255, 255, 255, 0.05);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text-primary: #f7f8f8;
+      --text-secondary: #d0d6e0;
+      --text-muted: #8a8f98;
+      --text-faint: #62666d;
+      --accent: #5e6ad2;
+      --accent-hover: #6f7bf0;
+      --accent-tint: rgba(94, 106, 210, 0.15);
+      --green: #4ea788;
+      --yellow: #f2c94c;
+      --red: #eb5757;
+      --blue: #5e9eff;
+      --pink: #e56b9f;
+      --font-sans: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    ::selection { background: rgba(94, 106, 210, 0.35); color: #ffffff; }
+
+    /* Custom Linear-style scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.1); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.2); }
+
+    body {
+      background: var(--bg-app);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.45;
+      height: 100vh;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 224px 1fr;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+      -webkit-font-smoothing: antialiased;
+    }
+
+    @media (max-width: 960px) {
+      body { grid-template-columns: 1fr; }
+      aside.rail { display: none; }
+    }
+
+    /* Left Linear Workspace Rail */
+    aside.rail {
+      background: var(--bg-rail);
+      border-right: 1px solid var(--border-hair);
+      display: flex;
+      flex-direction: column;
+      padding: 10px 8px;
+      gap: 14px;
+      min-height: 0;
+    }
+
+    .workspace-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 8px;
+      border-radius: 6px;
+      color: var(--text-primary);
+      font-weight: 600;
+      font-size: 13px;
+      letter-spacing: -0.01em;
+    }
+    .workspace-left { display: flex; align-items: center; gap: 8px; }
+    .ws-mark {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      background: var(--accent);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .nav-group { display: flex; flex-direction: column; gap: 2px; }
+    .nav-label {
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-faint);
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.12s, color 0.12s;
+    }
+    .nav-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .nav-item.active { background: var(--bg-active); color: var(--text-primary); }
+    .nav-item-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .nav-item-left span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nav-count {
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-faint);
+    }
+    .nav-count.warn { color: var(--yellow); font-weight: 600; }
+
+    .rail-footer {
+      margin-top: auto;
+      padding: 8px;
+      border-top: 1px solid var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--text-faint);
+    }
+
+    /* Main Workspace */
+    .workspace {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      background: var(--bg-app);
+    }
+
+    header.topbar {
+      height: 44px;
+      border-bottom: 1px solid var(--border-hair);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      min-width: 0;
+    }
+    .breadcrumb strong { color: var(--text-primary); font-weight: 500; }
+    .sep { color: var(--text-faint); }
+
+    .topbar-actions { display: flex; align-items: center; gap: 8px; }
+    .linear-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border-hair);
+      background: var(--bg-rail);
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+    .live-dot {
+      width: 6px; height: 6px; border-radius: 50%; background: var(--green);
+    }
+    .linear-pill.phase-phase4_gate { border-color: rgba(242, 201, 76, 0.4); color: var(--yellow); }
+
+    button.btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    button.btn-primary:hover { background: var(--accent-hover); }
+    button.btn-ghost {
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-hair);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    button.btn-ghost:hover { background: var(--bg-hover); border-color: var(--border-strong); color: var(--text-primary); }
+    button.btn-danger {
+      background: rgba(235, 87, 87, 0.12);
+      color: #ff9c9c;
+      border: 1px solid rgba(235, 87, 87, 0.35);
+      border-radius: 6px;
+      padding: 6px 11px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    /* Split Content: Pixel Office + Linear Inspector/Backlog */
+    .split {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(460px, 1.18fr) minmax(360px, 0.82fr);
+      min-height: 0;
+    }
+    @media (max-width: 1100px) {
+      .split { grid-template-columns: 1fr; grid-template-rows: 50vh 1fr; }
+    }
+
+    .stage-pane {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border-right: 1px solid var(--border-hair);
+      background: radial-gradient(ellipse 80% 50% at 50% 0%, rgba(94, 106, 210, 0.06), transparent);
+      min-height: 0;
+    }
+
+    .canvas-frame {
+      width: 100%;
+      max-width: 780px;
+      aspect-ratio: 4 / 3;
+      background: var(--bg-rail);
+      border: 1px solid var(--border-hair);
+      border-radius: 8px;
+      padding: 8px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    canvas#officeCanvas {
+      width: 100%;
+      height: 100%;
+      border-radius: 4px;
+      cursor: pointer;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      background: #272d42;
+    }
+
+    .stage-caption {
+      font-size: 11.5px;
+      color: var(--text-faint);
+    }
+
+    /* Right Linear Drawer */
+    .drawer {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-rail);
+      min-height: 0;
+    }
+
+    .drawer-tabs {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      padding: 0 12px;
+      height: 38px;
+      border-bottom: 1px solid var(--border-hair);
+      flex-shrink: 0;
+    }
+    .dtab {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 9px 10px;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dtab:hover { color: var(--text-primary); }
+    .dtab.active { color: var(--text-primary); border-bottom-color: var(--accent); }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      min-height: 0;
+    }
+
+    .inspector-head {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .inspector-title { font-size: 14px; font-weight: 600; letter-spacing: -0.01em; color: var(--text-primary); }
+    .inspector-sub { font-size: 12.5px; color: var(--text-secondary); }
+    .inspector-files { font-size: 11.5px; color: var(--text-faint); margin-top: 2px; }
+
+    /* Linear Flat Issue Rows */
+    .issue-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 16px;
+      border-bottom: 1px solid var(--border-soft);
+      cursor: pointer;
+      transition: background 0.1s;
+    }
+    .issue-row:hover { background: var(--bg-hover); }
+    .issue-row.selected { background: var(--accent-tint); }
+    .issue-left { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; }
+    .issue-id {
+      font-size: 11px;
+      color: var(--text-faint);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+      width: 54px;
+    }
+    .issue-title {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .issue-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .issue-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    .chip {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      border: 1px solid var(--border-hair);
+      background: var(--bg-surface);
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .filter-bar {
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: var(--bg-app);
+    }
+
+    select, input, textarea {
+      font-family: inherit;
+      font-size: 12px;
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-hair);
+      border-radius: 6px;
+      padding: 5px 8px;
+      outline: none;
+    }
+    select:focus, input:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(94, 106, 210, 0.25);
+    }
+
+    .compose-box {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-hair);
+      background: var(--bg-surface);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .gate-wrap { padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+    .sheet-img { width: 100%; border-radius: 6px; border: 1px solid var(--border-hair); background: #000; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <!-- Linear Left Workspace Rail -->
+  <aside class="rail">
+    <div class="workspace-btn">
+      <div class="workspace-left">
+        <span class="ws-mark">S</span>
+        <span>ShoweeMotion</span>
+      </div>
+      <span class="live-dot" title="Live SSE"></span>
+    </div>
+
+    <div class="nav-group">
+      <button class="nav-item active" data-tab="office">
+        <span class="nav-item-left">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Virtual Office</span>
+        </span>
+        <span class="nav-count" id="railWorking">0</span>
+      </button>
+      <button class="nav-item" data-tab="backlog">
+        <span class="nav-item-left">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span>Backlog</span>
+        </span>
+        <span class="nav-count" id="railBacklog">0</span>
+      </button>
+      <button class="nav-item" data-tab="gate">
+        <span class="nav-item-left">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>Phase 4 Gate</span>
+        </span>
+        <span class="nav-count" id="railGate">none</span>
+      </button>
+      <button class="nav-item" data-tab="logs">
+        <span class="nav-item-left">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          <span>Activity</span>
+        </span>
+      </button>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-label">Studio Team</div>
+      <div id="railAgents" style="display:flex;flex-direction:column;gap:2px;"></div>
+    </div>
+
+    <div class="rail-footer">
+      <div>Template: ep01-harrison-okene</div>
+      <div>Target: 100% Tier-1 English</div>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="workspace">
+    <header class="topbar">
+      <div class="breadcrumb">
+        <span>ShoweeMotion</span>
+        <span class="sep">›</span>
+        <strong id="episodePill">Standby</strong>
+        <span class="sep">›</span>
+        <span>Pixel Studio</span>
+      </div>
+      <div class="topbar-actions">
+        <span class="linear-pill" id="phasePill">idle</span>
+        <span class="linear-pill" id="connStatus"><span class="live-dot"></span>Connecting</span>
+        <button class="btn-primary" id="topNewTask">+ New Task</button>
+      </div>
+    </header>
+
+    <div class="split">
+      <!-- 960x720 HD canvas: 4x integer pixel-art sprites + razor-sharp HD speech bubbles -->
+      <div class="stage-pane">
+        <div class="canvas-frame">
+          <canvas id="officeCanvas" width="960" height="720"></canvas>
+        </div>
+        <div class="stage-caption">Click any pixel dev, the Whiteboard, or the Analytics Monitor</div>
+      </div>
+
+      <!-- Linear Right Drawer -->
+      <div class="drawer">
+        <div class="drawer-tabs">
+          <button class="dtab active" data-tab="office">Agents</button>
+          <button class="dtab" data-tab="backlog">Backlog <span class="nav-count" id="backlogCount">0</span></button>
+          <button class="dtab" data-tab="gate">Phase 4 <span class="nav-count" id="gateBadge">none</span></button>
+          <button class="dtab" data-tab="logs">Activity</button>
+        </div>
+
+        <div class="drawer-body">
+          <!-- AGENTS -->
+          <div id="tab-office">
+            <div class="inspector-head">
+              <div class="inspector-title" id="inspName">Suhu — Content Director</div>
+              <div class="inspector-sub" id="inspBubble">Ready for next episode</div>
+              <div class="inspector-files" id="inspFiles">Click any pixel dev in the office to inspect their tasks.</div>
+            </div>
+            <div id="agentList"></div>
+          </div>
+
+          <!-- BACKLOG -->
+          <div id="tab-backlog" class="hidden">
+            <div class="filter-bar">
+              <div style="display:flex;gap:6px;">
+                <select id="filterStatus">
+                  <option value="all">All status</option>
+                  <option value="todo">Todo</option>
+                  <option value="doing">In Progress</option>
+                  <option value="done">Done</option>
+                  <option value="blocked">Blocked</option>
+                </select>
+                <select id="filterAgent">
+                  <option value="all">All assignees</option>
+                  <option value="suhu">suhu</option>
+                  <option value="red">red</option>
+                  <option value="blue">blue</option>
+                  <option value="research-bot">research-bot</option>
+                  <option value="flow-bot">flow-bot</option>
+                  <option value="whisper-bot">whisper-bot</option>
+                </select>
+              </div>
+              <button class="btn-ghost" id="toggleAddTask">+ Add</button>
+            </div>
+
+            <div class="compose-box hidden" id="addTaskForm">
+              <input id="newTaskTitle" placeholder="Issue title (100% English for tier-1 episode)..." />
+              <div style="display:flex;gap:6px;">
+                <select id="newTaskAssignee" style="flex:1;">
+                  <option value="suhu">suhu</option>
+                  <option value="red">red</option>
+                  <option value="blue">blue</option>
+                  <option value="research-bot">research-bot</option>
+                  <option value="flow-bot">flow-bot</option>
+                  <option value="whisper-bot">whisper-bot</option>
+                </select>
+                <select id="newTaskPlatform" style="flex:1;">
+                  <option value="cross">cross-platform</option>
+                  <option value="youtube">youtube</option>
+                  <option value="facebook">facebook</option>
+                </select>
+              </div>
+              <input id="newTaskNote" placeholder="Optional note or file path..." />
+              <div style="display:flex;justify-content:flex-end;gap:6px;">
+                <button class="btn-ghost" id="cancelNewTask">Cancel</button>
+                <button class="btn-primary" id="submitNewTask">Create issue</button>
+              </div>
+            </div>
+
+            <div id="taskList"></div>
+          </div>
+
+          <!-- PHASE 4 GATE -->
+          <div id="tab-gate" class="hidden">
+            <div class="gate-wrap">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="font-size:13.5px;font-weight:600;">Phase 4 Approval Gate</strong>
+                <span class="linear-pill" id="gateStatusPill">none</span>
+              </div>
+              <p style="font-size:12px;color:var(--text-muted);">
+                Contact sheets (16:9 + 9:16 crop) and YouTube/Facebook clickbait schedules appear here when suhu pauses at Phase 4.
+              </p>
+              <div id="sheetGrid" style="display:flex;flex-direction:column;gap:8px;"></div>
+              <textarea id="gateFeedback" rows="2" placeholder="Optional revision feedback..."></textarea>
+              <div style="display:flex;gap:8px;">
+                <button class="btn-primary" id="btnApprove">Approve &amp; Render</button>
+                <button class="btn-danger" id="btnReject">Request Revision</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ACTIVITY -->
+          <div id="tab-logs" class="hidden">
+            <div id="activityList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const STATE = {
+  office: null,
+  board: [],
+  approval: { status: "none" },
+  selectedAgent: "suhu",
+  activeTab: "office",
+  isMcpMode: window.parent !== window,
+};
+
+function statusIconSvg(status) {
+  if (status === "done") {
+    return `<svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" fill="#5e6ad2"/><path d="M5 8.2l2 2 4-4.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  }
+  if (status === "doing" || status === "working") {
+    return `<svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" stroke="#f2c94c" stroke-width="1.5"/><path d="M8 2.5A5.5 5.5 0 0 1 8 13.5Z" fill="#f2c94c"/></svg>`;
+  }
+  if (status === "blocked" || status === "waiting_approval" || status === "error") {
+    return `<svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" stroke="#eb5757" stroke-width="1.5"/><path d="M8 4.8v3.8M8 11v.4" stroke="#eb5757" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+  }
+  return `<svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" stroke="#62666d" stroke-width="1.5" stroke-dasharray="2.5 2"/></svg>`;
+}
+
+async function apiGetState() {
+  const res = await fetch("/api/state", { cache: "no-store" });
+  return res.json();
+}
+async function apiSaveTask(payload) {
+  if (STATE.isMcpMode && window.__mcpCall) return window.__mcpCall("app_save_board_task", payload);
+  const res = await fetch("/api/board", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
+  });
+  return res.json();
+}
+async function apiSubmitApproval(status, user_feedback) {
+  if (STATE.isMcpMode && window.__mcpCall) return window.__mcpCall("app_submit_approval", { status, user_feedback });
+  const res = await fetch("/api/approval", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status, user_feedback }),
+  });
+  return res.json();
+}
+function applyPayload(data) {
+  if (!data) return;
+  if (data.office_state) STATE.office = data.office_state;
+  if (Array.isArray(data.board)) STATE.board = data.board;
+  if (data.approval) STATE.approval = data.approval;
+  renderHUD();
+}
+function initTransport() {
+  try {
+    const es = new EventSource("/api/events");
+    es.onopen = () => { document.getElementById("connStatus").innerHTML = `<span class="live-dot"></span>Live SSE`; };
+    es.onmessage = (ev) => { try { applyPayload(JSON.parse(ev.data)); } catch {} };
+    es.onerror = () => { document.getElementById("connStatus").textContent = "Reconnecting"; };
+  } catch { document.getElementById("connStatus").textContent = "Polling"; }
+  apiGetState().then(applyPayload).catch(() => {});
+
+  if (window.parent !== window) {
+    let rpcId = 1;
+    const pending = new Map();
+    window.__mcpCall = (name, args) => new Promise((resolve) => {
+      const id = rpcId++;
+      pending.set(id, resolve);
+      window.parent.postMessage({ jsonrpc: "2.0", id, method: "tools/call", params: { name, arguments: args } }, "*");
+    });
+    window.addEventListener("message", (ev) => {
+      const msg = ev.data;
+      if (!msg || msg.jsonrpc !== "2.0") return;
+      if (msg.id && pending.has(msg.id)) { const r = pending.get(msg.id); pending.delete(msg.id); r(msg.result); }
+      if (msg.method === "ui/notifications/tool-result" && msg.params?.structuredContent) applyPayload(msg.params.structuredContent);
+    });
+    window.parent.postMessage({
+      jsonrpc: "2.0", id: rpcId++, method: "ui/initialize",
+      params: { appInfo: { name: "ShoweeMotion Linear Studio", version: "4.0.0" }, appCapabilities: {}, protocolVersion: "2026-01-26" },
+    }, "*");
+  }
+}
+
+function switchTab(tab) {
+  STATE.activeTab = tab;
+  document.querySelectorAll("[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+  ["office", "backlog", "gate", "logs"].forEach((t) => document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab));
+}
+document.querySelectorAll("[data-tab]").forEach((btn) => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+document.getElementById("filterStatus").addEventListener("change", renderBacklog);
+document.getElementById("filterAgent").addEventListener("change", renderBacklog);
+document.getElementById("toggleAddTask").addEventListener("click", () => document.getElementById("addTaskForm").classList.toggle("hidden"));
+document.getElementById("cancelNewTask").addEventListener("click", () => document.getElementById("addTaskForm").classList.add("hidden"));
+document.getElementById("topNewTask").addEventListener("click", () => {
+  switchTab("backlog");
+  document.getElementById("addTaskForm").classList.remove("hidden");
+  document.getElementById("newTaskTitle").focus();
+});
+document.getElementById("submitNewTask").addEventListener("click", async () => {
+  const title = document.getElementById("newTaskTitle").value.trim();
+  if (!title) return;
+  const res = await apiSaveTask({
+    title,
+    assignee: document.getElementById("newTaskAssignee").value,
+    platform: document.getElementById("newTaskPlatform").value,
+    note: document.getElementById("newTaskNote").value.trim(),
+    status: "todo", progress: 0,
+  });
+  if (res?.board) { STATE.board = res.board; renderHUD(); }
+  document.getElementById("newTaskTitle").value = "";
+  document.getElementById("newTaskNote").value = "";
+  document.getElementById("addTaskForm").classList.add("hidden");
+});
+document.getElementById("btnApprove").addEventListener("click", async () => {
+  const res = await apiSubmitApproval("approved", document.getElementById("gateFeedback").value.trim());
+  if (res?.approval) { STATE.approval = res.approval; renderHUD(); }
+});
+document.getElementById("btnReject").addEventListener("click", async () => {
+  const res = await apiSubmitApproval("rejected", document.getElementById("gateFeedback").value.trim() || "Revision requested");
+  if (res?.approval) { STATE.approval = res.approval; renderHUD(); }
+});
+
+function renderHUD() {
+  const office = STATE.office || {};
+  const agents = office.agents || {};
+  document.getElementById("episodePill").textContent = office.episode_slug || "Standby";
+  const phasePill = document.getElementById("phasePill");
+  phasePill.textContent = office.phase || "idle";
+  phasePill.className = `linear-pill phase-${office.phase || "idle"}`;
+
+  const agentArr = Object.values(agents);
+  const workingCount = agentArr.filter((a) => a.status === "working" || a.status === "waiting_approval").length;
+  document.getElementById("railWorking").textContent = String(workingCount);
+  document.getElementById("railBacklog").textContent = String(STATE.board.length);
+  document.getElementById("backlogCount").textContent = String(STATE.board.length);
+
+  const gateStatus = STATE.approval?.status || "none";
+  document.getElementById("railGate").textContent = gateStatus;
+  document.getElementById("railGate").className = `nav-count ${gateStatus === "pending" ? "warn" : ""}`;
+  document.getElementById("gateBadge").textContent = gateStatus;
+  document.getElementById("gateBadge").className = `nav-count ${gateStatus === "pending" ? "warn" : ""}`;
+  document.getElementById("gateStatusPill").textContent = gateStatus;
+
+  // Rail team list
+  document.getElementById("railAgents").innerHTML = agentArr.map((a) => `
+    <button class="nav-item ${a.id === STATE.selectedAgent ? "active" : ""}" onclick="selectAgent('${a.id}');switchTab('office')">
+      <span class="nav-item-left">
+        <span style="width:7px;height:7px;border-radius:50%;background:${a.accent};flex-shrink:0;"></span>
+        <span>${a.name}</span>
+      </span>
+      <span class="nav-count">${a.status === "working" ? "active" : ""}</span>
+    </button>
+  `).join("");
+
+  const sel = agents[STATE.selectedAgent] || agentArr[0];
+  if (sel) {
+    document.getElementById("inspName").textContent = `${sel.name} — ${sel.role}`;
+    document.getElementById("inspBubble").textContent = sel.bubble || sel.status;
+    document.getElementById("inspFiles").textContent = (sel.files || []).length ? `Files: ${sel.files.join(", ")}` : sel.desk;
+  }
+
+  document.getElementById("agentList").innerHTML = agentArr.map((a) => `
+    <div class="issue-row ${a.id === STATE.selectedAgent ? "selected" : ""}" onclick="selectAgent('${a.id}')">
+      <div class="issue-left">
+        ${statusIconSvg(a.status)}
+        <div style="min-width:0;">
+          <div class="issue-title">${escapeHtml(a.name)} <span style="color:var(--text-faint);font-weight:400;">• ${escapeHtml(a.role)}</span></div>
+          <div class="issue-sub">${escapeHtml(a.bubble || "Idle")}</div>
+        </div>
+      </div>
+      <div class="issue-right">
+        <span class="chip">${a.status}</span>
+      </div>
+    </div>
+  `).join("");
+
+  renderBacklog(); renderGate(); renderLogs();
+}
+window.selectAgent = (id) => { STATE.selectedAgent = id; renderHUD(); };
+window.switchTab = switchTab;
+
+function renderBacklog() {
+  const fS = document.getElementById("filterStatus").value;
+  const fA = document.getElementById("filterAgent").value;
+  const items = STATE.board.filter((t) => (fS === "all" || t.status === fS) && (fA === "all" || t.assignee === fA));
+  const list = document.getElementById("taskList");
+  if (!items.length) {
+    list.innerHTML = `<div style="padding:20px 16px;color:var(--text-muted);font-size:12px;">No issues match this filter.</div>`;
+    return;
+  }
+  list.innerHTML = items.map((t) => `
+    <div class="issue-row">
+      <div class="issue-left">
+        ${statusIconSvg(t.status)}
+        <span class="issue-id">${t.id}</span>
+        <div style="min-width:0;">
+          <div class="issue-title">${escapeHtml(t.title)}</div>
+          ${t.note ? `<div class="issue-sub">${escapeHtml(t.note)}</div>` : ""}
+        </div>
+      </div>
+      <div class="issue-right">
+        <span class="chip">${t.assignee}</span>
+        <select onchange="moveTask('${t.id}', this.value)" style="padding:2px 6px;font-size:11px;">
+          ${["todo", "doing", "done", "blocked"].map((s) => `<option value="${s}" ${t.status === s ? "selected" : ""}>${s}</option>`).join("")}
+        </select>
+      </div>
+    </div>
+  `).join("");
+}
+
+window.moveTask = async (id, status) => {
+  const res = await apiSaveTask({ id, status, progress: status === "done" ? 100 : status === "doing" ? 50 : 0 });
+  if (res?.board) { STATE.board = res.board; renderHUD(); }
+};
+function renderGate() {
+  const sheets = STATE.approval?.contact_sheets || [];
+  document.getElementById("sheetGrid").innerHTML = sheets.length
+    ? sheets.map((p) => `<img class="sheet-img" src="/api/asset?path=${encodeURIComponent(p)}" alt="Contact Sheet" />`).join("")
+    : `<div style="font-size:12px;color:var(--text-faint);">No contact sheets attached yet.</div>`;
+}
+function renderLogs() {
+  const logs = STATE.office?.activity_log || [];
+  document.getElementById("activityList").innerHTML = logs.length
+    ? logs.map((l) => `
+      <div class="issue-row">
+        <div class="issue-left">
+          <span class="issue-id">${escapeHtml(l.agent)}</span>
+          <div class="issue-title" style="font-weight:400;color:var(--text-secondary);">${escapeHtml(l.message)}</div>
+        </div>
+      </div>
+    `).join("")
+    : `<div style="padding:20px 16px;color:var(--text-faint);">No activity logged yet.</div>`;
+}
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+// =========================================================================
+// 6 DISTINCT PIXEL-ART CHARACTERS (Adapted from The Office + Cat Dev)
+// =========================================================================
+const canvas = document.getElementById("officeCanvas");
+const ctx = canvas.getContext("2d", { alpha: false });
+ctx.imageSmoothingEnabled = false;
+
+const HITBOXES = [];
+const OUT = "#000000";
+
+// Shared desk + laptop + mug base (rows 19..30) so every desk aligns cleanly
+const DESK_BASE = [
+  "........KKKKKKKKKddSSSSSSSSSSSsKK...",
+  ".......KllllllllllldSSSSSSSSSsKHHK..",
+  ".......KlLLLLLLLLLldsssssssssKHHHHK.",
+  "..KKKK.KlLLLLLLLLLldKKhSSSsNKHHHHHK.",
+  ".KCCCcKKlLLLllLLLLldNNNNNNNNNKHHHHHK",
+  ".KCCCcCKKlLLLllLLLLldNNNNNNNNNKHHHHHK",
+  ".KCCCcKCKlLLLLLLLLLldNNNNNNNSSKHHHHK",
+  ".KCCCcKCKlLLLLLLLLLldNNNNSSSSSKHHHHK",
+  ".KCCCcCKhhLLddddddLLdddHHSSSSSKHHHHK",
+  "KWWWWHWhWWWWWWWWWWWWWWWWHwwwwwwwHHHK",
+  "KWWWWhWhWWWWWWWWWWWWWWWWHwwwwwwwHHHK",
+  "KWWHHHHHHHHHHHHHHHHHHHHHHwwwwwwwHHHK",
+];
+
+// Distinct upper-body + head + hair/glasses/beard/cat per character (rows 0..18, 36px wide)
+const CHAR_HEADS = {
+  // 1. Suhu: Exact 100% clone of white-cat-on-head dev
+  suhu: [
+    "....................K...K.....KK....",
+    "...................KCK.KCK...KCcK...",
+    "..................KCPKKCPK...KCccK..",
+    "..................KCCCCCCK....KCcK..",
+    "..................KCCCCCCCKKKKKccK..",
+    "..................KCCPCCCCcCCCKCcK..",
+    ".................KKCCCCCCCccCCCcK...",
+    "................KCchhhHhhHCcHhHK....",
+    "...............KHCcHhHhhhhCchHhHK...",
+    "...............KhCchHhHHHHCcHhHhHK..",
+    "..............KHHhHHHhHHHHhdHdHdHK..",
+    "..............KHHhHHHhHHHHhdHdHdHK..",
+    "..............KHHhHKSSSKHhHhdHdHhK..",
+    "..............KhHhHKSSSKHhHhhHhHhK..",
+    "..............KhHhHKESSKHhHhHKSSHK..",
+    ".............KhHhKKKESSKKKKKKKsSHK..",
+    "..............KKKShh.SSShh.SSSSSHK..",
+    "................KSSSPPSSSSSSSssHHK..",
+    "................KSSSSSSSSSSSSSsHK...",
+  ],
+  // 2. Red: Dwight-inspired (parted brown hair + rectangular glasses + red/yellow nerd vibe)
+  red: [
+    "....................................",
+    "....................................",
+    "....................................",
+    "....................................",
+    "....................................",
+    "....................................",
+    "................KKKKKKKKKKKK........",
+    "...............KHHHHHHHHHHHHK.......",
+    "..............KHHhHHHHhHHHHHHK......",
+    "..............KHHhKKKHHKKKHHHK......",
+    "..............KHHKSSSKKSSSKHHK......",
+    "..............KHSGGGGGGGGGGSHK......",
+    "..............KHSGKKGssGKKGSHK......",
+    "..............KHSGGGGssGGGGSHK......",
+    "..............KHSSSSSSSSSSSSHk......",
+    "...............KSSSSsPPSSSSSK.......",
+    "...............KSSSSSSSSSSSsK.......",
+    "................KSSssSSSSssK........",
+    "................KTTTTTTTTTTK........",
+  ],
+  // 3. Blue: Jim-inspired (tousled chestnut hair + chill smirk + blue shirt)
+  blue: [
+    "....................................",
+    "....................................",
+    "....................................",
+    "....................................",
+    "....................................",
+    "...............KKKKKKKKKKKKK........",
+    "..............KHHHHhHHHHHhHHK.......",
+    ".............KHHhHHHHHHHHHhHHK......",
+    ".............KHHHhhHHHHHHhhHHK......",
+    "..............KHHKSSSSSSSSKHHK......",
+    "..............KHHKSSSSSSSSKHHK......",
+    "..............KHSKESSKKESSKSHK......",
+    "..............KHSSKKKSSKKKSSHK......",
+    "..............KHSSSSSSSSSSSSHK......",
+    "...............KSSSSPPSSSSSsK.......",
+    "...............KSSsSSSSSSsSSK.......",
+    "................KSSSSSSSSSSK........",
+    "................KTTTTTTTTTTK........",
+    "................KTTTTTTTTTTK........",
+  ],
+  // 4. Research-Bot: Pam/Meredith-inspired (wavy ginger/auburn hair + pink cardigan + glasses)
+  "research-bot": [
+    "....................................",
+    "....................................",
+    "....................................",
+    "....................................",
+    "....................................",
+    "...............KKKKKKKKKKKKK........",
+    "..............KHHHHHHHHHHHHHK.......",
+    ".............KHHhHHHHHHHHHhHHK......",
+    "............KHHhHHKSSSSSKHHhHHK.....",
+    "............KHHHHKSSSSSSSKHHHHK.....",
+    "............KHHHSGGGGGGGGGGSHHK.....",
+    "............KHHHSGKKGssGKKGSHHK.....",
+    "............KHHHSGGGGssGGGGSHHK.....",
+    "............KHHHHSSSSSSSSSSSHHK.....",
+    "............KHHHhSSSPPSSSSShHHK.....",
+    "............KHHHHKSSSSSSSSKHHHK.....",
+    ".............KHHHKTTTTTTTTKHHK......",
+    "..............KHHKTTTTTTTTKHK.......",
+    "...............KK.KTTTTTTK.K........",
+  ],
+  // 5. Flow-Bot: Darryl-inspired (dark skin tone + neat afro fade + trimmed beard + teal hoodie)
+  "flow-bot": [
+    "....................................",
+    "....................................",
+    "....................................",
+    "....................................",
+    "..............KKKKKKKKKKKKKK........",
+    ".............KHHHHHHHHHHHHHHK.......",
+    "............KHHhHHHHHHHHHHhHHK......",
+    "............KHHHHHHHHHHHHHHHHK......",
+    "............KHHKSSSSSSSSSSKHHK......",
+    "............KHSKSSSSSSSSSSKSHK......",
+    "............KHSKKSSSKKSSSKKSHK......",
+    "............KHSKKEEEKKEEEKKSHK......",
+    "............KHSSSSSSSSSSSSSSHK......",
+    "............KHSBBBBBBBBBBBBSHK......",
+    ".............KBBSSSPPPPSSSBBK.......",
+    ".............KBBBBBBBBBBBBBBK.......",
+    "..............KBBBBBBBBBBBBK........",
+    "...............KTTTTTTTTTTK.........",
+    "...............KTTTTTTTTTTK.........",
+  ],
+  // 6. Whisper-Bot: Angela-inspired (golden blonde wavy bob + yellow/amber top)
+  "whisper-bot": [
+    "....................................",
+    "....................................",
+    "....................................",
+    "....................................",
+    "....................................",
+    "...............KKKKKKKKKKKKK........",
+    "..............KHHHHhHHHHHhHHK.......",
+    ".............KHHhHHHHHHHHHhHHK......",
+    "............KHHHHKSSSSSSSSKHHHK.....",
+    "............KHHHKSSSSSSSSSSKHHK.....",
+    "............KHHHKESSKKKKESSKHHK.....",
+    "............KHHHKSSKKSSKKSSKHHK.....",
+    "............KHHHKSSSSSSSSSSKHHK.....",
+    "............KHHHhSSSSPPSSSShHHK.....",
+    ".............KHHHKSSSSSSSSKHHK......",
+    ".............KHHHKTTTTTTTTKHHK......",
+    "..............KHHKTTTTTTTTKHK.......",
+    "...............KK.KTTTTTTK.K........",
+    "..................KTTTTTTK..........",
+  ],
+};
+
+const AGENT_PALETTES = {
+  suhu: {
+    K: "#000000", H: "#191919", h: "#2b2b2b", S: "#ffd19f", s: "#f0b882", P: "#f29a85",
+    N: "#242833", T: "#242833", L: "#666666", l: "#828282", d: "#3f3f3f", W: "#7c5a34", w: "#5c3f21",
+    C: "#fdf5ea", c: "#e8dcca", E: "#ffffff", G: "#64748b", B: "#191919", cat: true,
+  },
+  red: {
+    K: "#000000", H: "#4a321f", h: "#6b482d", S: "#ffd19f", s: "#f0b882", P: "#e88a78",
+    N: "#e11d48", T: "#facc15", L: "#4b5563", l: "#f87171", d: "#1f2937", W: "#7c5a34", w: "#5c3f21",
+    C: "#fee2e2", c: "#fca5a5", E: "#ffffff", G: "#94a3b8", B: "#4a321f", cat: false,
+  },
+  blue: {
+    K: "#000000", H: "#6b4226", h: "#8c5935", S: "#ffd19f", s: "#f0b882", P: "#e88a78",
+    N: "#2563eb", T: "#60a5fa", L: "#475569", l: "#93c5fd", d: "#1e293b", W: "#7c5a34", w: "#5c3f21",
+    C: "#dbeafe", c: "#93c5fd", E: "#ffffff", G: "#94a3b8", B: "#6b4226", cat: false,
+  },
+  "research-bot": {
+    K: "#000000", H: "#a83820", h: "#cf5132", S: "#ffd19f", s: "#f0b882", P: "#e88a78",
+    N: "#ec4899", T: "#f472b6", L: "#4b5563", l: "#f9a8d4", d: "#500724", W: "#7c5a34", w: "#5c3f21",
+    C: "#fce7f3", c: "#f9a8d4", E: "#ffffff", G: "#cbd5e1", B: "#a83820", cat: false,
+  },
+  "flow-bot": {
+    K: "#000000", H: "#1c1512", h: "#332621", S: "#8d5b3e", s: "#70452c", P: "#a86454",
+    N: "#0d9488", T: "#14b8a6", L: "#4b5563", l: "#5eead4", d: "#134e4a", W: "#7c5a34", w: "#5c3f21",
+    C: "#ccfbf1", c: "#99f6e4", E: "#ffffff", G: "#94a3b8", B: "#1c1512", cat: false,
+  },
+  "whisper-bot": {
+    K: "#000000", H: "#eab308", h: "#fde047", S: "#ffd19f", s: "#f0b882", P: "#e88a78",
+    N: "#d97706", T: "#f59e0b", L: "#4b5563", l: "#fde047", d: "#451a03", W: "#7c5a34", w: "#5c3f21",
+    C: "#fef9c3", c: "#fde047", E: "#ffffff", G: "#94a3b8", B: "#eab308", cat: false,
+  },
+};
+
+const GENZ_MOODS = {
+  working: [
+    "lagi ngebut bg",
+    "gas terus cuy!",
+    "sabar lagi masak",
+    "otw viral nih",
+    "no skip garap",
+    "serius dikit ah",
+  ],
+  waiting_approval: [
+    "bang acc plis",
+    "cek gate dong bg",
+    "nungguin acc nih",
+    "haloo di-acc yuk",
+  ],
+  error: [
+    "lah error mulu",
+    "kenapa si ah",
+    "capek bgt plis",
+    "boncos mental gw",
+  ],
+  blocked: [
+    "stuck nih bestie",
+    "ngebug mulu dah",
+    "tolongin bg..",
+  ],
+  done: [
+    "kelar juga bos!",
+    "gacor parah sih",
+    "ez bgt asli!",
+    "beres tinggal up",
+  ],
+  idle: [
+    "ngopi dulu gak si",
+    "gabut parah nih",
+    "mana job baru bg?",
+    "scroll bentar ah",
+  ],
+};
+
+function getGenZBubble(agentId, agent, tick) {
+  const status = agent.status || "idle";
+  const pool = GENZ_MOODS[status] || GENZ_MOODS.idle;
+  const idx = (Math.floor(tick / 4) + agentId.charCodeAt(0)) % pool.length;
+  return pool[idx];
+}
+
+const SCALE = 4; // 240x180 logical pixel grid -> crisp 960x720 HD canvas
+
+function px(x, y, w, h, c) {
+  ctx.fillStyle = c;
+  ctx.fillRect(Math.round(x * SCALE), Math.round(y * SCALE), Math.round(w * SCALE), Math.round(h * SCALE));
+}
+
+function drawSpriteDev(agentId, ox, oy, tick) {
+  const pal = AGENT_PALETTES[agentId] || AGENT_PALETTES.suhu;
+  const headRows = CHAR_HEADS[agentId] || CHAR_HEADS.suhu;
+  const sprite = [...headRows, ...DESK_BASE];
+  const agent = STATE.office?.agents?.[agentId] || { status: "idle", bubble: "" };
+  const working = agent.status === "working";
+  const waiting = agent.status === "waiting_approval";
+  const isError = agent.status === "error" || agent.status === "blocked";
+  const bob = working ? (Math.floor(tick * 6 + ox) % 2) : 0;
+  const blink = (Math.floor(tick * 2 + ox) % 16) === 0;
+
+  px(ox + 1, oy + 31, 34, 2, "rgba(0,0,0,0.28)");
+
+  for (let r = 0; r < sprite.length; r++) {
+    const dy = oy + r + (r < 28 ? bob : 0);
+    const row = sprite[r];
+    for (let c = 0; c < row.length; c++) {
+      let ch = row[c];
+      if (ch === ".") continue;
+      if (blink && (r === 11 || r === 12 || r === 14 || r === 15) && ch === "E") {
+        ch = "S";
+      }
+      const color = pal[ch];
+      if (color) px(ox + c, dy, 1, 1, color);
+    }
+  }
+
+  if (working) {
+    const glowCol = (Math.floor(tick * 4) % 2 === 0) ? "#ffffff" : (agent.accent || "#3dd6b5");
+    px(ox + 12, oy + 23 + bob, 2, 2, glowCol);
+  }
+
+  // Razor-sharp HD Speech Bubble (drawn at full 960x720 resolution!)
+  const raw = getGenZBubble(agentId, agent, tick);
+  const text = raw.length > 24 ? raw.slice(0, 23) + "…" : raw;
+  ctx.font = "600 14px 'Inter Variable', Inter, -apple-system, sans-serif";
+  const padX = 12;
+  const bw = Math.min(240, Math.max(84, Math.ceil(ctx.measureText(text).width) + padX * 2));
+  const bh = 26;
+  const cx = (ox + 18) * SCALE;
+  const bx = Math.max(8, Math.min(960 - bw - 8, Math.round(cx - bw / 2)));
+  const by = Math.max(8, (oy - (pal.cat ? 9 : 3)) * SCALE - bh);
+  const bgCol = isError ? "#ffe4e6" : waiting ? "#fff3bf" : "#ffffff";
+  const txtCol = isError ? "#be123c" : waiting ? "#9c5b00" : "#0f172a";
+
+  ctx.fillStyle = OUT;
+  ctx.fillRect(bx - 2, by - 2, bw + 4, bh + 4);
+  ctx.fillStyle = bgCol;
+  ctx.fillRect(bx, by, bw, bh);
+  // Crisp pixel tail
+  ctx.fillStyle = OUT;
+  ctx.fillRect(cx - 5, by + bh + 2, 10, 4);
+  ctx.fillStyle = bgCol;
+  ctx.fillRect(cx - 3, by + bh, 6, 4);
+
+  ctx.fillStyle = txtCol;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(text, bx + bw / 2, by + bh / 2 + 0.5);
+
+  // Subtle HD agent name tag under desk
+  const tagText = agent.name || agentId;
+  ctx.font = "600 11px 'Inter Variable', Inter, sans-serif";
+  const tw = Math.ceil(ctx.measureText(tagText).width) + 14;
+  const tx = Math.round(cx - tw / 2);
+  const ty = (oy + 32.5) * SCALE;
+  ctx.fillStyle = STATE.selectedAgent === agentId ? "#5e6ad2" : "rgba(8, 9, 10, 0.78)";
+  ctx.fillRect(tx, ty, tw, 18);
+  ctx.fillStyle = "#f7f8f8";
+  ctx.fillText(tagText, tx + tw / 2, ty + 9.5);
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
+
+  HITBOXES.push({ x: ox, y: oy + (pal.cat ? 0 : 4), w: 36, h: 35 - (pal.cat ? 0 : 4), action: () => window.selectAgent(agentId) });
+}
+
+function drawRoom(tick) {
+  HITBOXES.length = 0;
+
+  px(0, 0, 240, 44, "#333c57");
+  px(0, 42, 240, 2, "#1c2233");
+
+  px(0, 44, 240, 136, "#a8794c");
+  for (let y = 44; y < 180; y += 8) {
+    px(0, y, 240, 1, "#8c6138");
+    for (let x = ((y % 16 === 0) ? 12 : 0); x < 240; x += 28) {
+      px(x, y, 1, 8, "#8c6138");
+    }
+  }
+
+  px(84, 52, 72, 34, "#252e47");
+  px(86, 54, 68, 30, "#313c5c");
+
+  px(88, 5, 64, 28, OUT);
+  px(89, 6, 62, 26, "#8ce9f5");
+  px(109, 6, 2, 26, "#333c57");
+  px(129, 6, 2, 26, "#333c57");
+  px(89, 8, 12, 4, "#ffffff");
+  px(114, 10, 10, 3, "#ffffff");
+
+  px(16, 8, 52, 28, OUT);
+  px(17, 9, 50, 26, "#f8fafc");
+  const wbCols = { todo: "#3b82f6", doing: "#10b981", done: "#8b5cf6", blocked: "#ef4444" };
+  (STATE.board || []).slice(0, 12).forEach((t, idx) => {
+    const col = idx % 4, row = Math.floor(idx / 4);
+    px(20 + col * 11, 12 + row * 7, 8, 4, wbCols[t.status] || "#3b82f6");
+  });
+  HITBOXES.push({ x: 16, y: 8, w: 52, h: 28, action: () => switchTab("backlog") });
+
+  px(170, 8, 30, 22, OUT);
+  px(171, 9, 28, 20, "#182238");
+  px(173, 11, 24, 14, "#38bdf8");
+  px(178, 15, 3, 3, OUT); px(189, 15, 3, 3, OUT);
+  HITBOXES.push({ x: 170, y: 8, w: 30, h: 22, action: () => switchTab("gate") });
+
+  px(208, 10, 24, 34, OUT);
+  px(209, 11, 22, 32, "#7c5a34");
+  px(211, 14, 18, 10, "#3b2816");
+  px(211, 27, 18, 11, "#3b2816");
+  ["#ef4444", "#3b82f6", "#22c55e", "#eab308", "#a855f7"].forEach((c, i) => px(212 + i * 3, 16, 2, 8, c));
+
+  for (const [pxx, pyy] of [[8, 46], [226, 48]]) {
+    px(pxx, pyy + 6, 8, 6, OUT); px(pxx + 1, pyy + 7, 6, 4, "#9c5b24");
+    px(pxx - 2, pyy, 12, 7, "#2d6e3e"); px(pxx, pyy - 2, 8, 5, "#4ade80");
+  }
+
+  drawSpriteDev("suhu", 102, 46, tick);
+  drawSpriteDev("research-bot", 22, 84, tick);
+  drawSpriteDev("flow-bot", 182, 84, tick);
+  drawSpriteDev("red", 24, 132, tick);
+  drawSpriteDev("blue", 102, 132, tick);
+  drawSpriteDev("whisper-bot", 180, 132, tick);
+
+  px(4, 3, 10, 10, OUT);
+  px(5, 4, 8, 8, "#3b82f6");
+  px(7, 4, 4, 3, "#e2e8f0");
+  px(6, 8, 6, 3, "#ffffff");
+  ctx.font = "700 22px 'Inter Variable', Inter, sans-serif";
+  ctx.fillStyle = OUT; ctx.fillText(String((STATE.board || []).length), 18 * SCALE + 2, 11.5 * SCALE + 2);
+  ctx.fillStyle = "#ffffff"; ctx.fillText(String((STATE.board || []).length), 18 * SCALE, 11.5 * SCALE);
+}
+
+function renderLoop(now) {
+  drawRoom(now * 0.001);
+  requestAnimationFrame(renderLoop);
+}
+
+canvas.addEventListener("click", (ev) => {
+  const rect = canvas.getBoundingClientRect();
+  const x = ((ev.clientX - rect.left) / rect.width) * 240;
+  const y = ((ev.clientY - rect.top) / rect.height) * 180;
+  for (let i = HITBOXES.length - 1; i >= 0; i--) {
+    const hb = HITBOXES[i];
+    if (x >= hb.x && x <= hb.x + hb.w && y >= hb.y && y <= hb.y + hb.h) {
+      hb.action();
+      break;
+    }
+  }
+});
+
+initTransport();
+requestAnimationFrame(renderLoop);
+</script>
+</body>
+</html>

@@ -4,3 +4,7 @@
 .env.*
 flow-mcp/node_modules/
 flow-mcp/dist/
+.content/
+__pycache__/
+*.py[cod]
+.pytest_cache/
