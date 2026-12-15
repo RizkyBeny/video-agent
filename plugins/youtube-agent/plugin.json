@@ -1,0 +1,12 @@
+{
+  "name": "youtube-agent",
+  "version": "1.0.0",
+  "description": "Autonomous YouTube producer & growth analyst for Tier-1 English animated documentaries (auto create, Whisper-sync, Flow MCP Nano Banana 2.1, dual 16:9 + Shorts crop, scheduled upload, YPP monetization & banned-free performance analysis).",
+  "skills": [
+    "skills/youtube-create-post",
+    "skills/youtube-analyze"
+  ],
+  "agents": [
+    "agents/youtube-producer.md"
+  ]
+}

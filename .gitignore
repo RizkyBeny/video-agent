@@ -1,0 +1,6 @@
+.DS_Store
+*.log
+.env
+.env.*
+flow-mcp/node_modules/
+flow-mcp/dist/

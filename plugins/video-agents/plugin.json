@@ -1,0 +1,6 @@
+{
+  "name": "video-agents",
+  "displayName": "Video Agents (production-team)",
+  "version": "1.0.0",
+  "description": "Video & motion production subagents (creative-director, scriptwriter, motion-designer, video-engineer, video-qa) with HyperFrames-first production and video-init skills."
+}

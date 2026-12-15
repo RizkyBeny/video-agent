@@ -1,0 +1,11 @@
+{
+  "name": "content-director",
+  "version": "1.0.0",
+  "description": "Executive Leader Content Agent overseeing youtube-producer and facebook-producer. Researches top-performing cross-platform topics (YouTube & Facebook), delegates 16:9 + 3x Shorts production and 6-post FB repurposing, and enforces monetization + banned-free guardrails.",
+  "skills": [
+    "skills/cross-platform-sprint"
+  ],
+  "agents": [
+    "agents/content-director.md"
+  ]
+}

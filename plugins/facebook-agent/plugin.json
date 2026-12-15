@@ -1,0 +1,12 @@
+{
+  "name": "facebook-agent",
+  "version": "1.0.0",
+  "description": "Facebook Page Content Monetization & Growth Agent for Showee Motion (zero-regen repurposing from youtube-agent assets into 3m+ In-Stream Video, 3x Reels, and Photo Stories + Meta Graph API v27.0 scheduled posting & analytics).",
+  "skills": [
+    "skills/facebook-repurpose-post",
+    "skills/facebook-analyze"
+  ],
+  "agents": [
+    "agents/facebook-producer.md"
+  ]
+}
