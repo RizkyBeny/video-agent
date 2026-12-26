@@ -32,9 +32,9 @@ python3 -m scripts.office_state ensure-server
 ```
 Lalu buka `http://127.0.0.1:4321` di browser.
 
-### 4. Skills Video, Motion & 3D (`skills/`) — 37 Skills
+### 4. Skills Video, Motion & 3D (`skills/`) — 40 Skills
 
-- **Video & Motion (15):** `bang-motion`, `claude-animated-shorts`, `huashu-art-motion`, `hyperframes`, `hyperframes-cli`, `hyperframes-registry`, `line-art-animation`, `media-use`, `rea-video`, `reverse-any-video`, `sakuga-vfx`, `shot-director`, `still-to-film`, `style-sampling`, `watch`
+- **Video & Motion (18):** `bang-motion`, `claude-animated-shorts`, `huashu-art-motion`, `hyperframes`, `hyperframes-cli`, `hyperframes-helper`, `hyperframes-registry`, `kinetic-typography`, `line-art-animation`, `media-use`, `motion-design`, `rea-video`, `reverse-any-video`, `sakuga-vfx`, `shot-director`, `still-to-film`, `style-sampling`, `watch`
 - **Blender 3D (9):** `blender-4stage`, `blender-anime-style`, `blender-character-artist`, `blender-comic-book-style`, `blender-director`, `blender-hand-painted-style`, `blender-hd-2d-style`, `blender-manga-style`, `blender-painterly-style`
 - **Three.js / WebGL / WebGPU (13):** `threejs-animation`, `threejs-asset-pipeline`, `threejs-fundamentals`, `threejs-geometry`, `threejs-interaction`, `threejs-lighting`, `threejs-loaders`, `threejs-materials`, `threejs-performance`, `threejs-postprocessing`, `threejs-react-three-fiber`, `threejs-shaders`, `threejs-textures`
 
@@ -54,7 +54,7 @@ Lalu buka `http://127.0.0.1:4321` di browser.
    Installer akan otomatis:
    - Menyalin 4 plugin ke `~/.gemini/config/plugins/`
    - Menyalin `rules/flow-mcp-policy.md` ke `~/.gemini/config/rules/`
-   - Menyalin 37 skill video, motion & 3D ke `~/.gemini/config/skills/`
+   - Menyalin 40 skill video, motion & 3D ke `~/.gemini/config/skills/`
    - Menjalankan `npm install && npm run build` di `flow-mcp/`
    - Mendaftarkan server `flow` ke `~/.gemini/config/mcp_config.json`
 
