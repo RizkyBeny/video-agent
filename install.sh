@@ -4,16 +4,19 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SRC_PLUGINS_DIR="$SCRIPT_DIR/plugins"
 SRC_RULES_DIR="$SCRIPT_DIR/rules"
+SRC_SKILLS_DIR="$SCRIPT_DIR/skills"
 FLOW_MCP_DIR="$SCRIPT_DIR/flow-mcp"
 
 GEMINI_CONFIG_DIR="${GEMINI_CONFIG_DIR:-$HOME/.gemini/config}"
 DEST_PLUGINS_DIR="${GEMINI_PLUGINS_DIR:-$GEMINI_CONFIG_DIR/plugins}"
 DEST_RULES_DIR="${GEMINI_RULES_DIR:-$GEMINI_CONFIG_DIR/rules}"
+DEST_SKILLS_DIR="${GEMINI_SKILLS_DIR:-$GEMINI_CONFIG_DIR/skills}"
 MCP_CONFIG_FILE="$GEMINI_CONFIG_DIR/mcp_config.json"
 
 MODE="copy"
 FORCE=0
 INSTALL_FLOW_MCP=1
+INSTALL_SKILLS=1
 
 usage() {
   cat <<'EOF'
@@ -22,8 +25,9 @@ Usage: ./install.sh [options]
 Install custom Antigravity video & content plugins, rules, and Flow MCP server.
 
 Options:
-  --symlink        Symlink plugins & rules instead of copying (great for git pull updates)
-  --force          Overwrite existing plugin/rule files without prompting
+  --symlink        Symlink plugins, rules & skills instead of copying (great for git pull updates)
+  --force          Overwrite existing files without prompting
+  --skip-skills    Skip installing skills into ~/.gemini/config/skills
   --skip-flow-mcp  Skip building flow-mcp and registering it in mcp_config.json
   -h, --help       Show this help message
 EOF
@@ -41,6 +45,10 @@ while [[ $# -gt 0 ]]; do
       ;;
     --skip-flow-mcp)
       INSTALL_FLOW_MCP=0
+      shift
+      ;;
+    --skip-skills)
+      INSTALL_SKILLS=0
       shift
       ;;
     -h|--help)
@@ -121,6 +129,37 @@ if [[ -f "$SRC_RULES_DIR/flow-mcp-policy.md" ]]; then
       echo "Copied rule: flow-mcp-policy.md -> $rule_dest"
     fi
   fi
+fi
+
+# Install video, motion & 3D skills
+if [[ "$INSTALL_SKILLS" -eq 1 && -d "$SRC_SKILLS_DIR" ]]; then
+  mkdir -p "$DEST_SKILLS_DIR"
+  for skill_src in "$SRC_SKILLS_DIR"/*; do
+    [[ -d "$skill_src" ]] || continue
+    skill_name="$(basename "$skill_src")"
+    skill_dest="$DEST_SKILLS_DIR/$skill_name"
+
+    if [[ -e "$skill_dest" || -L "$skill_dest" ]]; then
+      if [[ "$FORCE" -eq 1 ]]; then
+        rm -rf "$skill_dest"
+      else
+        read -r -p "Skill '$skill_name' already exists at $skill_dest. Overwrite? [y/N] " reply
+        if [[ ! "$reply" =~ ^[Yy]$ ]]; then
+          echo "Skipped skill: $skill_name"
+          continue
+        fi
+        rm -rf "$skill_dest"
+      fi
+    fi
+
+    if [[ "$MODE" == "symlink" ]]; then
+      ln -s "$skill_src" "$skill_dest"
+      echo "Symlinked skill: $skill_name -> $skill_dest"
+    else
+      cp -R "$skill_src" "$skill_dest"
+      echo "Copied skill: $skill_name -> $skill_dest"
+    fi
+  done
 fi
 
 # Build & register Flow MCP server
