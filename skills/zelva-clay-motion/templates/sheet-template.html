@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Zelva Clay Motion — Production Sheet</title>
+  <style>
+    :root {
+      --bg: #111215;
+      --surface: #1a1c21;
+      --border: #2b2f38;
+      --text: #f2f4f8;
+      --muted: #9aa3b2;
+      --accent: #f2b33d;
+      --ok: #3dd6b5;
+      --warn: #ff7755;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 32px 20px 64px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; border-bottom: 1px solid var(--border); padding-bottom: 20px; margin-bottom: 28px; }
+    h1 { margin: 0; font-size: 24px; letter-spacing: -0.02em; }
+    .meta { display: flex; gap: 10px; flex-wrap: wrap; }
+    .pill { background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 6px 12px; font-size: 12px; color: var(--muted); }
+    .pill strong { color: var(--text); }
+    .phases { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 32px; }
+    .phase { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .phase .num { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); font-weight: 700; }
+    .phase h3 { margin: 4px 0 6px; font-size: 15px; }
+    .phase .status { font-size: 12px; color: var(--ok); }
+    .phase .status.pending { color: var(--muted); }
+    section { margin-bottom: 32px; }
+    h2 { font-size: 17px; margin: 0 0 12px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    pre { margin: 0; white-space: pre-wrap; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; color: #dbe2ee; }
+    table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: top; font-size: 13px; }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: #15171c; }
+    tr:last-child td { border-bottom: none; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; background: #262a33; color: var(--accent); }
+    .copy-btn { background: #262a33; color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; font-size: 11px; cursor: pointer; margin-top: 6px; }
+    .copy-btn:hover { border-color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Zelva Clay Motion — Production Sheet</h1>
+        <p style="margin:6px 0 0;color:var(--muted);font-size:14px;">Episode: <strong id="ep-title">Untitled Episode</strong></p>
+      </div>
+      <div class="meta">
+        <span class="pill">Ratio: <strong id="ep-ratio">9:16</strong></span>
+        <span class="pill">Duration: <strong id="ep-dur">60s</strong></span>
+        <span class="pill">Max Clip: <strong id="ep-max">12s</strong></span>
+        <span class="pill">Video Engine: <strong id="ep-engine">Flow / Muse / Seedance</strong></span>
+      </div>
+    </header>
+
+    <div class="phases">
+      <div class="phase"><div class="num">Phase 1</div><h3>Script &amp; Whisper VO</h3><div class="status">Ready</div></div>
+      <div class="phase"><div class="num">Phase 2</div><h3>2D Asset Sheet</h3><div class="status pending">Pending</div></div>
+      <div class="phase"><div class="num">Phase 3</div><h3>3D Clay Blockout</h3><div class="status pending">Pending</div></div>
+      <div class="phase"><div class="num">Phase 4</div><h3>Video Generation</h3><div class="status pending">Pending</div></div>
+      <div class="phase"><div class="num">Phase 5</div><h3>HyperFrames Assembly</h3><div class="status pending">Pending</div></div>
+    </div>
+
+    <section>
+      <h2>Phase 1 — Spoken Script (ElevenLabs / Charon / Kokoro)</h2>
+      <div class="card">
+        <pre id="script-box">[emphasis] Replace with your timestamped voiceover script and [pause] intonation tags...</pre>
+        <button class="copy-btn" onclick="copyText('script-box')">Copy Script</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Phase 2–4 — Shot &amp; Dual-Reference Matrix</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Shot</th>
+            <th>Beat / Time</th>
+            <th>2D Asset Ref</th>
+            <th>3D Clay Ref</th>
+            <th>Video Prompt</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>01</strong></td>
+            <td>0.0s – 8.0s</td>
+            <td><code>assets/char_main.png</code><br><code>assets/bg_01.png</code></td>
+            <td><code>clay/shot_01.png</code></td>
+            <td>
+              <span id="p-01">Handcrafted 3D clay-to-final style, subtle stepped camera push-in, locked to clay perspective, no morphing.</span><br>
+              <button class="copy-btn" onclick="copyText('p-01')">Copy Prompt</button>
+            </td>
+            <td><span class="badge">TODO</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+  <script>
+    function copyText(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      navigator.clipboard.writeText(el.innerText);
+    }
+  </script>
+</body>
+</html>
